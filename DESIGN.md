@@ -41,8 +41,10 @@ delivered by input buffering on dash and shoot and by dash invulnerability frame
   game is flat-shaded 2D so Forward+ buys nothing).
 - **GUT 9.6.1** vendored in `addons/gut` (the release matching Godot 4.6). Vendored rather than
   fetched so a fresh clone can run tests offline. It is the only third-party code in the repo.
-- **Static typing is enforced, not just encouraged**: `untyped_declaration` is raised to a warning in
-  `project.godot`, so an untyped variable, parameter or return shows up in the headless run.
+- **Static typing is enforced, not just encouraged**: `untyped_declaration` is raised to an *error* in
+  `project.godot`, so an untyped variable, parameter or return type fails to compile. It was first set
+  to "warn", but GDScript warnings are only shown in the editor and never printed by a command-line
+  run, so a warning enforced nothing outside the editor. (`addons/` is exempt by Godot's default.)
 
 ---
 
@@ -197,12 +199,22 @@ Node-based: `StateMachine` owns child `State` nodes and delegates `update` / `ph
 Dying opens a death screen; **Retry** respawns at the floor start with the same seed, full health and
 half the coins. *Alternative:* permadeath back to floor 1 — more "roguelike", but the brief asks for
 respawn, and a checkpoint retry keeps the loop testable. Switching to permadeath is one line in
-`Game._on_retry_requested`.
+`Game.retry_floor()`.
+
+**Save policy.** The run is written only at checkpoints: the start of each floor, and at the moment of
+death (with the penalty already applied). Quitting mid-floor resumes from the floor's start.
+*Alternative:* save on quit — would let a player quit to bank coins from a floor they are about to
+lose, or dodge the death penalty from the death screen. Checkpoints close both without extra rules.
 
 ### 4.8 UI
 
 - Scenes under `ui/`, one folder per screen; `SettingsMenu` is a single scene reused by main and pause
   menus. One `Theme` resource is set project-wide.
+- **Screens are pure views and `Game` is UI-agnostic.** `Game` exposes signals (`upgrade_offered`,
+  `phase_changed`) and public methods (`choose_upgrade`, `retry_floor`). `ui/game_ui/game_ui.gd` is
+  the single file that connects the two. *Alternative:* screens that call `Game` directly — simpler
+  to write, but then the loop cannot be driven without UI. The soak-test bot and the flow tests both
+  rely on driving `Game` through that same public API.
 - **Keybind rows are generated** from `Settings.REMAPPABLE_ACTIONS`, so a new action needs one array
   entry. Rebinding replaces only keyboard/mouse events and leaves gamepad bindings intact.
 - Default bindings live in `project.godot` (visible in the editor's Input Map); user overrides live in
@@ -214,7 +226,13 @@ respawn, and a checkpoint retry keeps the loop testable. Switching to permadeath
 - **Placeholder sounds are synthesised at startup** from `SfxData` / `MusicData` resources (waveform,
   frequency sweep, envelope). Every resource also has a `stream` slot: drop a real audio file in and it
   wins over the synth. That is the "hook".
-- `AudioManager` maps `EventBus` signals to sound ids in one table.
+- `AudioManager` maps `EventBus` signals to sound ids in one table. Pickup and UI sounds are derived
+  from the event's `kind` (`pickup_<kind>`, `ui_<kind>`), so a new kind needs only a resource.
+- Music is requested through `EventBus.music_requested(id)` by whoever knows what is on screen, so
+  levels pick their track from data (`LevelDefinition.music`).
+- Streams are synthesised lazily on first use and cached; a music loop is tens of thousands of
+  samples in GDScript, which is not something to pay for at boot.
+- **No playback on the Dummy audio driver** (headless, CI): see section 13.
 
 ### 4.10 Art
 
@@ -223,11 +241,15 @@ shaders (hit flash, transition wipe, portal swirl, menu background, damage vigne
 `CPUParticles2D` rather than `GPUParticles2D` because the Compatibility renderer and headless runs
 handle it uniformly.
 
+All one-off effects (bursts, damage numbers) are spawned by a single `FxDirector` node that listens
+to `EventBus`. Gameplay scripts contain no effect spawning, so the look can be restyled in one file.
+
 ---
 
 ## 5. Folder layout
 
 ```
+.github/workflows/ CI: test suite + soak test
 addons/gut/        vendored test framework
 autoload/          global services (see 3.2)
 resources/         data: .tres files and the Resource scripts' instances
@@ -238,7 +260,8 @@ scripts/           all gameplay GDScript, grouped by system
   combat/  levels/  pickups/  fx/  audio/  game/  debug/
 shaders/           .gdshader files
 tests/             GUT tests: unit/ and integration/
-ui/                UI scenes + their scripts, one folder per screen, plus theme/
+ui/                UI scenes + their scripts, one folder per screen, plus theme/ and common/
+docs/              README screenshots (hidden from the engine by .gdignore)
 ```
 
 Rule of thumb: **scripts that define a reusable type go in `scripts/`; UI scripts stay next to their
@@ -315,4 +338,63 @@ scene in `ui/`** because a UI script is rarely reused without its scene.
 
 ## 12. Cut list
 
-Filled in during development — see the end of this file after the review phase.
+Things that were planned or tempting, and were simplified or left out on purpose.
+
+| Cut | Why | Where it would go |
+|---|---|---|
+| Coyote time | Meaningless without gravity (section 1) | — |
+| `NavigationServer2D` / navmesh baking | The map is a grid; `AStarGrid2D` is simpler and identical headless | `ProceduralLevel._build_navigation` |
+| Pathfinding in handcrafted levels | One small room does not need it; enemies walk straight and slide | Override `Level.find_path` |
+| `TileMapLayer` rendering | Needs a texture atlas; no external assets allowed | Replace `LevelRenderer` |
+| Behavioural upgrades (on-hit effects etc.) | Would need an effect system; stat modifiers already prove the data-driven pipeline | `UpgradeEffect` resources (README, Ideas) |
+| Meta-progression shop | A second economy to balance; the `meta` save section is the hook | Hub level + `RunState` |
+| Gamepad rebinding | Doubles the remap UI for an input device that could not be tested here | `Settings._is_rebindable` |
+| Object pooling | No measured need; two spawn sites make it easy to add later | `Weapon.fire`, `FxDirector.burst` |
+| Enemy separation steering / flow fields | Body collision is enough at prototype enemy counts | `Enemy.steer` |
+| Room-by-room encounters with locking doors | Whole-floor population is simpler and exercises the same systems | `LevelLayout.rooms` |
+| Mid-floor saving | Checkpoint saves avoid a class of exploits and of state to serialise (4.7) | `Game` |
+| Export presets / release pipeline | Could not be verified in the build environment | — |
+| A third enemy *scene* | The brief asks for two types; the third enemy (Brute) deliberately shows the data-only path instead | — |
+
+---
+
+## 13. What the engine taught us (verified on Godot 4.6)
+
+Each of these was found by a test or by the soak bot, cost real time, and is easy to trip over again.
+They are commented at the point of use as well.
+
+1. **An `Area2D` with `monitorable = false` never reports static bodies.** Bullets flew through walls
+   until `Projectile` turned `monitorable` back on (it sits on no layer, so nothing can detect it).
+   Probe: identical area and wall, flag off -> no `body_entered`; flag on -> fires.
+2. **`CharacterBody2D.wall_min_slide_angle` defaults to 15 degrees in floating mode.** A body pushing
+   into a wall at a shallow angle does not slide at all; the bot was pinned against a pillar while
+   holding a diagonal. Set to `0` on the player and on `enemy_base.tscn`.
+3. **`tween_property(material, "shader_parameter/x", ...)` fails until the shader has been compiled**,
+   which never happens headless. All shader tweens use `tween_method` + `set_shader_parameter`.
+4. **A looping stream still playing at quit is reported as "ObjectDB instances leaked at exit"** on
+   the Dummy audio driver. `AudioManager` therefore resolves and assigns streams but does not start
+   playback when the driver is `Dummy`. Trade-off accepted: headless runs do not exercise playback.
+5. **`get_overlapping_areas()` errors when `monitoring` is off.** A dying enemy disables its contact
+   hitbox, whose lingering-damage tick must check `monitoring` first.
+6. **Deferring `add_child` for loot leaked nodes** when the level was freed before the deferred call
+   ran. Pickups have no physics object, so they are added immediately, even inside a physics callback.
+7. **Engine timers can run ahead of the wall clock in the first frames after launch.** Anything
+   throttled on `Time.get_ticks_msec()` must be tested against the real clock, not `create_timer`.
+8. **A new `class_name` is invisible to command-line runs until `--import` rebuilds the class cache.**
+   `run_tests.sh` always imports first.
+
+---
+
+## 14. How "done" was checked
+
+- `godot --headless --quit-after 60` (main menu) and the soak test print no errors or warnings.
+- The GUT suite passes with no orphaned nodes.
+- Screens and gameplay were additionally rendered through software OpenGL under a virtual display
+  and inspected as screenshots (the images in `docs/screenshots`). That confirms layout and drawing,
+  not feel.
+- The README's "add an enemy / item / level" guides were followed literally in a scratch copy
+  (a data-only variant, a new enemy scene with the README's custom state, a new upgrade from the
+  README's text block, a new biome, a new handcrafted level). The result imported, the bot played
+  through all of it, and the test suite still passed.
+- Not checked, and said so in the README: feel with real input, audible audio, gamepads, fullscreen
+  switching, exported builds, and the CI workflow file itself (it has not run on GitHub).

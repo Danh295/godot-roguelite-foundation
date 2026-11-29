@@ -1,0 +1,32 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gut:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.6-stable
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          godot --version
+
+      - name: Unit and integration tests
+        run: ./run_tests.sh
+
+      # The bot plays the real game. Any engine error or warning fails the job.
+      - name: Soak test
+        run: |
+          godot --headless res://scenes/debug/soak_test.tscn -- --duration=45 2>&1 | tee soak.log
+          if grep -E "ERROR|WARNING" soak.log; then
+            echo "The soak test printed errors or warnings."
+            exit 1
+          fi
