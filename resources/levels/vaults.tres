@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/levels/level_gen_config.gd" id="cfg"]
+[ext_resource type="Script" path="res://scripts/levels/spawn_entry.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://scenes/levels/procedural_level.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_chaser.tscn" id="chaser"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_shooter.tscn" id="shooter"]
+[ext_resource type="Resource" path="res://resources/enemies/brute.tres" id="brute"]
+
+[sub_resource type="Resource" id="gen"]
+script = ExtResource("cfg")
+map_size = Vector2i(58, 40)
+room_count = Vector2i(8, 11)
+room_min_size = Vector2i(6, 6)
+room_max_size = Vector2i(10, 8)
+corridor_width = 2
+extra_corridor_chance = 0.5
+
+[sub_resource type="Resource" id="spawn_0"]
+script = ExtResource("spawn")
+scene = ExtResource("chaser")
+weight = 2.0
+cost = 1
+min_floor = 0
+
+[sub_resource type="Resource" id="spawn_1"]
+script = ExtResource("spawn")
+scene = ExtResource("shooter")
+weight = 2.5
+cost = 2
+min_floor = 0
+
+[sub_resource type="Resource" id="spawn_2"]
+script = ExtResource("spawn")
+scene = ExtResource("chaser")
+data = ExtResource("brute")
+weight = 1.0
+cost = 4
+min_floor = 2
+
+[resource]
+script = ExtResource("1")
+id = &"vaults"
+display_name = "Ember Vaults"
+scene = ExtResource("scene")
+gen_config = SubResource("gen")
+music = &"dungeon_alt"
+spawn_table = Array[ExtResource("spawn")]([SubResource("spawn_0"), SubResource("spawn_1"), SubResource("spawn_2")])
+enemy_budget_base = 6
+enemy_budget_per_floor = 1.75
+floor_color = Color(0.16, 0.11, 0.1, 1)
+floor_accent_color = Color(0.19, 0.13, 0.11, 1)
+wall_color = Color(0.55, 0.3, 0.2, 1)
+wall_face_color = Color(0.36, 0.18, 0.13, 1)

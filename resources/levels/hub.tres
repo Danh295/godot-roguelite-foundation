@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level_definition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/levels/level_hub.tscn" id="scene"]
+
+[resource]
+script = ExtResource("1")
+id = &"hub"
+display_name = "Training Yard"
+scene = ExtResource("scene")
+music = &"dungeon"

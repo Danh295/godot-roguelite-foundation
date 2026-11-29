@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/level_base.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/levels/wall.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_chaser.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/levels/controls_hint.gd" id="4"]
+
+[node name="LevelHub" instance=ExtResource("1")]
+
+[node name="Floor" type="Polygon2D" parent="." index="0"]
+color = Color(0.11, 0.14, 0.17, 1)
+polygon = PackedVector2Array(-480, -288, 480, -288, 480, 288, -480, 288)
+
+[node name="FloorStripe" type="Polygon2D" parent="." index="1"]
+color = Color(0.14, 0.18, 0.22, 1)
+polygon = PackedVector2Array(-480, -48, 480, -48, 480, 48, -480, 48)
+
+[node name="ControlsHint" type="Label" parent="." index="2"]
+modulate = Color(1, 1, 1, 0.55)
+offset_left = -470.0
+offset_top = 236.0
+offset_right = 470.0
+offset_bottom = 262.0
+horizontal_alignment = 1
+script = ExtResource("4")
+
+[node name="Walls" type="Node2D" parent="." index="3"]
+
+[node name="Top" parent="Walls" instance=ExtResource("2")]
+position = Vector2(0, -320)
+size = Vector2(1088, 64)
+
+[node name="Bottom" parent="Walls" instance=ExtResource("2")]
+position = Vector2(0, 320)
+size = Vector2(1088, 64)
+
+[node name="Left" parent="Walls" instance=ExtResource("2")]
+position = Vector2(-512, 0)
+size = Vector2(64, 576)
+
+[node name="Right" parent="Walls" instance=ExtResource("2")]
+position = Vector2(512, 0)
+size = Vector2(64, 576)
+
+[node name="PillarNorth" parent="Walls" instance=ExtResource("2")]
+position = Vector2(0, -144)
+size = Vector2(64, 160)
+
+[node name="PillarSouth" parent="Walls" instance=ExtResource("2")]
+position = Vector2(0, 144)
+size = Vector2(64, 160)
+
+[node name="Exit" parent="." index="4"]
+position = Vector2(400, 0)
+
+[node name="PlayerSpawn" parent="." index="5"]
+position = Vector2(-380, 0)
+
+[node name="ChaserNorth" parent="Enemies" index="0" instance=ExtResource("3")]
+position = Vector2(230, -170)
+
+[node name="ChaserSouth" parent="Enemies" index="1" instance=ExtResource("3")]
+position = Vector2(230, 170)

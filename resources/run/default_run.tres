@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RunConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/run_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/levels/level_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/levels/hub.tres" id="hub"]
+[ext_resource type="Resource" path="res://resources/levels/caverns.tres" id="caverns"]
+[ext_resource type="Resource" path="res://resources/levels/vaults.tres" id="vaults"]
+
+[resource]
+script = ExtResource("1")
+intro_levels = Array[ExtResource("2")]([ExtResource("hub")])
+loop_levels = Array[ExtResource("2")]([ExtResource("caverns"), ExtResource("vaults")])
