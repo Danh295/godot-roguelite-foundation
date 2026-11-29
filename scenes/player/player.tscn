@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/player/player_base_stats.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/fx/shape_visual.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/combat/weapon.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/player/states/player_move_state.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/player/states/player_dash_state.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/player/states/player_dead_state.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/fx/shake_camera.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/player/player_input.gd" id="13"]
+
+[sub_resource type="CircleShape2D" id="body"]
+radius = 11.0
+
+[sub_resource type="CircleShape2D" id="hurt"]
+radius = 9.0
+
+[sub_resource type="Gradient" id="trail_fade"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="Player" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1")
+base_stats = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("body")
+
+[node name="DashTrail" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 28
+lifetime = 0.35
+gravity = Vector2(0, 0)
+spread = 180.0
+initial_velocity_min = 10.0
+initial_velocity_max = 45.0
+scale_amount_min = 3.0
+scale_amount_max = 7.0
+color = Color(0.45, 0.95, 1, 0.8)
+color_ramp = SubResource("trail_fade")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("3")
+shape = 4
+radius = 13.0
+color = Color(0.35, 0.9, 1, 1)
+show_facing = true
+
+[node name="Input" type="Node" parent="."]
+script = ExtResource("13")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("4")
+max_health = 6.0
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("5")
+team = 0
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("hurt")
+
+[node name="Weapon" type="Node2D" parent="."]
+script = ExtResource("6")
+projectile_scene = ExtResource("7")
+team = 0
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("8")
+initial_state = NodePath("Move")
+
+[node name="Move" type="Node" parent="StateMachine"]
+script = ExtResource("9")
+
+[node name="Dash" type="Node" parent="StateMachine"]
+script = ExtResource("10")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("11")
+
+[node name="Camera" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 9.0
+script = ExtResource("12")
