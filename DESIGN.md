@@ -398,4 +398,5 @@ They are commented at the point of use as well.
   README's text block, a new biome, a new handcrafted level). The result imported, the bot played
   through all of it, and the test suite still passed.
 - Not checked, and said so in the README: feel with real input, audible audio, gamepads, fullscreen
-  switching, exported builds, and the CI workflow file itself (it has not run on GitHub).
+  switching and exported builds. (The CI workflow has since run on GitHub and passed: test suite and
+  soak test on a clean Ubuntu runner with a freshly downloaded Godot 4.6.)
