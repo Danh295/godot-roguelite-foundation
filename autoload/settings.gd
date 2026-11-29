@@ -211,8 +211,12 @@ func _sanitize_event(event: InputEvent) -> InputEvent:
 			key.keycode = source.keycode
 		return key
 	if event is InputEventMouseButton:
+		var index := (event as InputEventMouseButton).button_index
+		# The wheel reports as buttons 4-7; it is not something to hold down.
+		if index >= MOUSE_BUTTON_WHEEL_UP and index <= MOUSE_BUTTON_WHEEL_RIGHT:
+			return null
 		var button := InputEventMouseButton.new()
-		button.button_index = (event as InputEventMouseButton).button_index
+		button.button_index = index
 		return button
 	return null
 

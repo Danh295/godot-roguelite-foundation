@@ -1,5 +1,6 @@
 extends PlayerState
-## No control, no collisions, until Player.revive() moves us back to Move.
+## No control and no hurtbox until Player.revive() moves us back to Move.
+## (The body still collides with walls; it just cannot be hit.)
 
 
 func enter(_msg: Dictionary = {}) -> void:

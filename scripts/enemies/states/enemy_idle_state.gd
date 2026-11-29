@@ -21,5 +21,7 @@ func physics_update(delta: float) -> void:
 	if _check_left > 0.0:
 		return
 	_check_left = check_interval
-	if enemy.distance_to_target() <= enemy.data.aggro_range and enemy.has_line_of_sight():
+	# has_state: the bare base scene has an Idle state but nothing to wake into.
+	if machine.has_state(wake_state) and enemy.distance_to_target() <= enemy.data.aggro_range \
+			and enemy.has_line_of_sight():
 		transition_to(wake_state)

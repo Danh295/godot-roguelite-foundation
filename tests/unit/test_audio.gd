@@ -112,6 +112,14 @@ func test_music_switches_and_ignores_repeat_requests() -> void:
 	assert_eq(AudioManager.current_music, &"")
 
 
+func test_stopping_music_with_a_fade_when_nothing_plays_is_harmless() -> void:
+	AudioManager.stop_music()
+	AudioManager.play_music(&"menu")
+	AudioManager.stop_music()
+	assert_eq(AudioManager.current_music, &"")
+	assert_engine_error_count(0)
+
+
 func test_music_request_event_changes_the_track() -> void:
 	EventBus.music_requested.emit(&"dungeon_alt")
 	assert_eq(AudioManager.current_music, &"dungeon_alt")

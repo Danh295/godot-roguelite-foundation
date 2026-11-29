@@ -52,7 +52,6 @@ func choose_upgrade(upgrade: UpgradeData) -> void:
 		return
 	if upgrade != null:
 		RunState.add_upgrade(upgrade)
-	get_tree().paused = false
 	upgrade_phase_ended.emit()
 	_advance_floor()
 
@@ -67,15 +66,21 @@ func reroll_upgrades() -> bool:
 
 ## Respawns at the start of the current floor (same seed, same layout).
 func retry_floor() -> void:
-	if phase != Phase.DEAD:
+	if phase != Phase.DEAD or SceneManager.is_transitioning:
 		return
 	_set_phase(Phase.LOADING)
 	SceneManager.transition(_load_current_level)
 
 
 func quit_to_menu() -> void:
-	get_tree().paused = false
-	SceneManager.change_scene(MAIN_MENU_SCENE)
+	if SceneManager.is_transitioning:
+		return
+	# Frozen while the screen closes (see _advance_floor); the tree is
+	# unpaused at the midpoint, just before the scene is replaced.
+	get_tree().paused = true
+	SceneManager.transition(func() -> void:
+		get_tree().paused = false
+		get_tree().change_scene_to_file(MAIN_MENU_SCENE))
 
 
 # --- Flow ------------------------------------------------------------------
@@ -113,7 +118,7 @@ func _load_current_level() -> void:
 
 
 func _on_exit_reached() -> void:
-	if phase != Phase.PLAYING:
+	if phase != Phase.PLAYING or SceneManager.is_transitioning:
 		return
 	EventBus.exit_entered.emit()
 	var choices: Array[UpgradeData] = []
@@ -134,10 +139,19 @@ func _advance_floor() -> void:
 	RunState.player_health = player.health.current_health
 	RunState.advance_floor()
 	SaveManager.save_game()
-	SceneManager.transition(_load_current_level)
+	# The world stays frozen until the screen is covered. Otherwise a bullet
+	# already in flight could kill the player during the fade, after the
+	# floor was counted as cleared and the checkpoint written.
+	get_tree().paused = true
+	SceneManager.transition(func() -> void:
+		get_tree().paused = false
+		_load_current_level())
 
 
 func _on_player_died() -> void:
+	# Only a death during play counts. Anything else is a transition artefact.
+	if phase != Phase.PLAYING:
+		return
 	# Applied and saved immediately so quitting from the death screen cannot
 	# dodge the penalty. Done before the phase change so listeners (the death
 	# screen) read the post-penalty numbers.

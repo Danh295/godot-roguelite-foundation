@@ -226,3 +226,20 @@ func test_dashing_player_takes_no_contact_damage() -> void:
 	player.health.invulnerable = false
 	await wait_until(func() -> bool: return player.health.current_health < player.health.max_health, 2.0)
 	assert_lt(player.health.current_health, player.health.max_health, "lingering contact hits once the dash ends")
+
+
+func test_bare_base_scene_runs_alone_and_stun_falls_back_to_the_initial_state() -> void:
+	# The base scene has Idle, Stunned and Dead only: nothing to chase with.
+	var base := load("res://scenes/enemies/enemy_base.tscn").instantiate() as Enemy
+	base.data = BRUTE_DATA.duplicate() as EnemyData
+	base.data.stun_time = 0.05
+	base.target = _target
+	_target.position = Vector2(100, 0)
+	_root.add_child(base)
+	await wait_seconds(0.4)
+	assert_eq(_state(base), &"Idle", "no wake state to go to, so it stays idle without erroring")
+	base.health.apply_damage(DamageInfo.new(1.0))
+	assert_eq(_state(base), &"Stunned")
+	await wait_until(_is_in(base, &"Idle"), 1.0)
+	assert_eq(_state(base), &"Idle")
+	assert_engine_error_count(0)

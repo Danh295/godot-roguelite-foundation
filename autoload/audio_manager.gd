@@ -180,7 +180,10 @@ func _get_music_stream(data: MusicData) -> AudioStream:
 func _fade(incoming: AudioStreamPlayer, target_db: float, outgoing: AudioStreamPlayer, seconds: float) -> void:
 	if _music_tween != null:
 		_music_tween.kill()
-	if seconds <= 0.0:
+	var fading_out := outgoing != null and outgoing.playing
+	# Nothing audible to fade (always the case without an audio device):
+	# finish at once rather than start a tween with no steps.
+	if seconds <= 0.0 or (incoming == null and not fading_out) or not _has_output:
 		if incoming != null:
 			incoming.volume_db = target_db
 		if outgoing != null:
@@ -190,6 +193,6 @@ func _fade(incoming: AudioStreamPlayer, target_db: float, outgoing: AudioStreamP
 	_music_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
 	if incoming != null:
 		_music_tween.tween_property(incoming, "volume_db", target_db, seconds)
-	if outgoing != null and outgoing.playing:
+	if fading_out:
 		_music_tween.tween_property(outgoing, "volume_db", -60.0, seconds)
 		_music_tween.chain().tween_callback(outgoing.stop)

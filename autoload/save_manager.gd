@@ -27,6 +27,8 @@ var _migrations: Dictionary[int, Callable] = {
 	1: _migrate_v1_to_v2,
 }
 var _savers: Dictionary[StringName, Callable] = {}
+# Set when the file on disk is from a newer build and was refused.
+var _refused_newer_save: bool = false
 var _loaders: Dictionary[StringName, Callable] = {}
 
 
@@ -54,6 +56,11 @@ func save_game() -> Error:
 		"saved_at": Time.get_datetime_string_from_system(true),
 		"sections": sections,
 	}
+	# A save from a newer build was refused, not understood. Keep a copy
+	# before this (older) build writes over it.
+	if _refused_newer_save and has_save():
+		DirAccess.copy_absolute(save_path, save_path + ".newer.bak")
+		_refused_newer_save = false
 	# Write-then-rename: a crash mid-write must not destroy the previous save.
 	var temp_path := save_path + ".tmp"
 	var file := FileAccess.open(temp_path, FileAccess.WRITE)
@@ -76,7 +83,9 @@ func load_game() -> bool:
 	var data := read_save()
 	if data.is_empty():
 		return false
-	var sections: Dictionary = data.get("sections", {})
+	var raw_sections: Variant = data.get("sections")
+	# Valid JSON can still have the wrong shape (hand-edited file).
+	var sections: Dictionary = raw_sections if raw_sections is Dictionary else {}
 	for key: StringName in _loaders:
 		var section: Variant = sections.get(String(key))
 		# A section missing from the file is normal: the system was added
@@ -112,7 +121,9 @@ func read_save() -> Dictionary:
 ## this build (which is refused rather than guessed at, so an old build can
 ## never mangle a newer save).
 func migrate(data: Dictionary) -> Dictionary:
-	var version := int(data.get("version", 0))
+	var raw_version: Variant = data.get("version")
+	var version := int(raw_version) if raw_version is float or raw_version is int else 0
+	_refused_newer_save = version > SAVE_VERSION
 	if version > SAVE_VERSION:
 		push_warning("SaveManager: save is version %d but this build only understands up to %d" % [version, SAVE_VERSION])
 		return {}

@@ -11,7 +11,10 @@ var _astar: AStarGrid2D = AStarGrid2D.new()
 func _build() -> void:
 	var config := definition.gen_config if definition != null else null
 	if config == null:
-		push_warning("ProceduralLevel: definition has no gen_config; using defaults")
+		# No definition at all is the normal standalone (F6) case; a definition
+		# that forgot its config is a data mistake worth flagging.
+		if definition != null:
+			push_warning("ProceduralLevel: level '%s' has no gen_config; using defaults" % definition.id)
 		config = LevelGenConfig.new()
 	layout = LevelGenerator.generate(config, level_seed)
 	_build_walls()

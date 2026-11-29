@@ -223,7 +223,7 @@ lose, or dodge the death penalty from the death screen. Checkpoints close both w
 ### 4.9 Audio
 
 - Bus layout: `Master -> Music, SFX`.
-- **Placeholder sounds are synthesised at startup** from `SfxData` / `MusicData` resources (waveform,
+- **Placeholder sounds are synthesised on first use** from `SfxData` / `MusicData` resources (waveform,
   frequency sweep, envelope). Every resource also has a `stream` slot: drop a real audio file in and it
   wins over the synth. That is the "hook".
 - `AudioManager` maps `EventBus` signals to sound ids in one table. Pickup and UI sounds are derived
@@ -277,10 +277,11 @@ scene in `ui/`** because a UI script is rarely reused without its scene.
 | `StateMachine` / `State` | nothing | actors |
 | stats / upgrades / inventory | each other | nodes, autoloads |
 | `LevelGenerator` | `LevelGenConfig` | nodes, autoloads |
-| Player / Enemy | components, `EventBus` (emit only) | `Level`, UI, audio |
+| Player / Enemy | components, `EventBus` (emit; the player also listens for `pickup_collected` and `upgrade_acquired` to heal) | `Level`, UI, audio |
 | `Level` | enemies, pickups, `EventBus` | `Game`, UI |
 | `Game` | everything below it | — (it is the composition root) |
 | UI screens | `RunState`, `Settings`, `EventBus` | gameplay nodes (HUD holds one weak player ref) |
+| `ui/game_ui` | `Game`'s signals and public methods, the screens | anything inside `Game` |
 
 ---
 

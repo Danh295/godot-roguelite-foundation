@@ -184,6 +184,17 @@ func test_settings_cancel_action_closes_the_menu() -> void:
 	assert_false(menu.visible)
 
 
+func test_settings_ignores_the_mouse_wheel_while_capturing() -> void:
+	var menu := _open_settings()
+	menu.start_listening(&"dash")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	menu._input(wheel)
+	assert_true(menu.is_listening(), "still waiting for a real button")
+	assert_eq(Settings.get_binding_text(&"dash"), "Space")
+
+
 func test_settings_reset_restores_defaults_in_the_ui() -> void:
 	var menu := _open_settings()
 	Settings.rebind_action(&"dash", _key(KEY_F))
@@ -315,8 +326,12 @@ func test_death_screen_fades_in_and_reports_buttons() -> void:
 	screen.open()
 	assert_true(screen.visible)
 	assert_eq(screen.modulate.a, 0.0, "starts transparent")
+	assert_true((screen.get_node("%RetryButton") as Button).disabled, "inert while invisible")
+	assert_true((screen.get_node("%QuitButton") as Button).disabled)
 	await wait_until(func() -> bool: return screen.modulate.a >= 1.0, 2.0)
 	assert_eq(screen.modulate.a, 1.0)
+	await wait_process_frames(2)
+	assert_false((screen.get_node("%RetryButton") as Button).disabled)
 	watch_signals(screen)
 	(screen.get_node("%RetryButton") as Button).pressed.emit()
 	(screen.get_node("%QuitButton") as Button).pressed.emit()
@@ -367,7 +382,7 @@ func test_game_ui_death_screen_shows_post_penalty_coins_and_retry_works() -> voi
 	game.player.health.apply_damage(DamageInfo.new(9999.0))
 	assert_true(screen.visible)
 	assert_string_contains((screen.get_node("%StatsLabel") as Label).text, "Coins kept: 5")
-	(screen.get_node("%RetryButton") as Button).pressed.emit()
+	game.retry_floor()
 	await wait_until(func() -> bool: return game.phase == Game.Phase.PLAYING, 2.0)
 	assert_false(screen.visible)
 	assert_false(game.player.is_dead())

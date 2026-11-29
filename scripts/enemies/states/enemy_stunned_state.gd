@@ -16,5 +16,9 @@ func physics_update(delta: float) -> void:
 	enemy.move_and_slide()
 	_time_left -= delta
 	if _time_left <= 0.0:
-		# Fall back gracefully if this enemy was assembled without that state.
-		transition_to(next_state if machine.has_state(next_state) else &"Idle")
+		# Fall back to the machine's starting state if this enemy was
+		# assembled without the configured one (e.g. a turret has no Chase).
+		var fallback := StringName(machine.initial_state.name) if machine.initial_state != null else &""
+		var resume := next_state if machine.has_state(next_state) else fallback
+		if resume != &"" and resume != StringName(name):
+			transition_to(resume)

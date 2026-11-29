@@ -76,7 +76,10 @@ func start_listening(action: StringName) -> void:
 
 func _capture_binding(event: InputEvent) -> void:
 	var is_key := event is InputEventKey and event.is_pressed() and not event.is_echo()
-	var is_click := event is InputEventMouseButton and event.is_pressed()
+	var is_click := event is InputEventMouseButton and event.is_pressed() \
+			and (event as InputEventMouseButton).button_index not in [
+				MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]
 	if not is_key and not is_click:
 		return
 	# Swallow the event either way so it cannot also press a button underneath.

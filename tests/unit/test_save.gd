@@ -152,3 +152,28 @@ func test_delete_removes_the_file() -> void:
 	assert_false(SaveManager.has_save())
 	SaveManager.delete_save()
 	pass_test("deleting a missing save is harmless")
+
+
+func test_wrongly_typed_fields_do_not_break_loading() -> void:
+	_write_raw(JSON.stringify({"version": SaveManager.SAVE_VERSION, "sections": [1, 2]}))
+	assert_true(SaveManager.load_game(), "a bad sections value is treated as empty")
+	_write_raw(JSON.stringify({"version": null, "sections": {}}))
+	assert_false(SaveManager.load_game(), "a missing version cannot be migrated")
+	_write_raw(JSON.stringify({"version": SaveManager.SAVE_VERSION, "sections": {
+		"run": {"active": "yes", "floor": null, "coins": [1], "inventory": {"sharp_rounds": "many"}},
+		"meta": {"best_floor": "high"}}}))
+	assert_true(SaveManager.load_game())
+	assert_false(RunState.is_active, "only a real boolean true activates a run")
+	assert_eq(RunState.coins, 0)
+	assert_eq(RunState.floor_index, 0)
+	assert_true(RunState.inventory.is_empty())
+	assert_engine_error_count(0)
+
+
+func test_newer_save_is_backed_up_before_being_overwritten() -> void:
+	var future := JSON.stringify({"version": SaveManager.SAVE_VERSION + 1, "sections": {}})
+	_write_raw(future)
+	assert_false(SaveManager.load_game())
+	assert_eq(SaveManager.save_game(), OK)
+	assert_eq(FileAccess.get_file_as_string(TEST_PATH + ".newer.bak"), future)
+	DirAccess.remove_absolute(TEST_PATH + ".newer.bak")

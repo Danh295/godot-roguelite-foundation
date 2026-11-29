@@ -44,9 +44,10 @@ func _physics_process(delta: float) -> void:
 			continue
 		var id := area.get_instance_id()
 		overlapping[id] = true
-		if _rehit_timers.get(id, 0.0) <= 0.0:
+		# The interval only starts on a hit that landed, so a blocked hit
+		# (dash i-frames) does not buy the target extra immunity.
+		if _rehit_timers.get(id, 0.0) <= 0.0 and deliver(area as Hurtbox) > 0.0:
 			_rehit_timers[id] = rehit_interval
-			deliver(area as Hurtbox)
 	for id: int in _rehit_timers.keys():
 		if not overlapping.has(id) and _rehit_timers[id] <= 0.0:
 			_rehit_timers.erase(id)
@@ -90,5 +91,7 @@ func _on_area_entered(area: Area2D) -> void:
 		var id := area.get_instance_id()
 		if _rehit_timers.get(id, 0.0) > 0.0:
 			return
-		_rehit_timers[id] = rehit_interval
+		if deliver(area as Hurtbox) > 0.0:
+			_rehit_timers[id] = rehit_interval
+		return
 	deliver(area as Hurtbox)

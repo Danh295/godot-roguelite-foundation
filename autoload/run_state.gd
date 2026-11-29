@@ -162,13 +162,14 @@ func _save_run() -> Dictionary:
 func _load_run(data: Dictionary) -> void:
 	# Every value is cast: JSON hands back floats, and a hand-edited or
 	# older file may be missing keys.
-	is_active = bool(data.get("active", false))
-	floor_index = maxi(0, int(data.get("floor", 0)))
-	run_seed = int(data.get("seed", 0))
-	coins = maxi(0, int(data.get("coins", 0)))
-	kills = maxi(0, int(data.get("kills", 0)))
-	player_health = float(data.get("player_health", -1.0))
-	_rerolls_this_floor = maxi(0, int(data.get("rerolls", 0)))
+	var active: Variant = data.get("active")
+	is_active = active is bool and active
+	floor_index = maxi(0, int(_number(data, "floor", 0.0)))
+	run_seed = int(_number(data, "seed", 0.0))
+	coins = maxi(0, int(_number(data, "coins", 0.0)))
+	kills = maxi(0, int(_number(data, "kills", 0.0)))
+	player_health = _number(data, "player_health", -1.0)
+	_rerolls_this_floor = maxi(0, int(_number(data, "rerolls", 0.0)))
 	var stacks: Variant = data.get("inventory", {})
 	var unknown := inventory.load_dict(stacks as Dictionary if stacks is Dictionary else {}, database)
 	if not unknown.is_empty():
@@ -182,6 +183,13 @@ func _save_meta() -> Dictionary:
 
 
 func _load_meta(data: Dictionary) -> void:
-	best_floor = maxi(0, int(data.get("best_floor", 0)))
-	total_kills = maxi(0, int(data.get("total_kills", 0)))
-	deaths = maxi(0, int(data.get("deaths", 0)))
+	best_floor = maxi(0, int(_number(data, "best_floor", 0.0)))
+	total_kills = maxi(0, int(_number(data, "total_kills", 0.0)))
+	deaths = maxi(0, int(_number(data, "deaths", 0.0)))
+
+
+## Reads a number from loaded data, tolerating a missing key or a value of
+## the wrong type (null, string, list) in a hand-edited or damaged file.
+func _number(data: Dictionary, key: String, fallback: float) -> float:
+	var value: Variant = data.get(key)
+	return float(value) if value is float or value is int else fallback

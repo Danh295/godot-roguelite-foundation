@@ -254,23 +254,24 @@ Example: a *Turret* that never moves and fires bursts.
 
 1. **Scene → New Inherited Scene…**, pick `scenes/enemies/enemy_base.tscn`, save as
    `scenes/enemies/enemy_turret.tscn`. The base already has the body, health, hurtbox, contact
-   hitbox and the `Stunned` and `Dead` states.
+   hitbox and the `Idle`, `Stunned` and `Dead` states, and starts in `Idle`.
 2. Create its stats: duplicate an `EnemyData` (step A.1–2) as `resources/enemies/turret.tres`, set
    `Move Speed` to `0`, and assign it to the root node's **Data**.
 3. Give it a gun: add a **Node2D** child of the root named exactly `Weapon`, attach
    `scripts/combat/weapon.gd`, set `Projectile Scene` = `scenes/combat/projectile.tscn` and
    `Team` = `Enemy`.
-4. Add states. Under `StateMachine`, add plain **Node** children and attach a script to each. The
-   **node name is the state name**:
+4. Add states. Under `StateMachine`, add a plain **Node** child per new state and attach a script.
+   The **node name is the state name**:
 
    | Node name | Script | Set these exports |
    |---|---|---|
-   | `Idle` | `enemy_idle_state.gd` | `Wake State` = `Shoot` |
    | `Shoot` | `enemy_shoot_state.gd` | `Next State` = `Idle`, `Burst Count` = `3` |
 
-5. Select `StateMachine` and set **Initial State** to the `Idle` node. Select the inherited
-   `Stunned` node and set its `Next State` to `Idle` (it defaults to `Chase`, which a turret lacks).
+5. Point the inherited states at it: select `Idle` and set `Wake State` = `Shoot`; select `Stunned`
+   and set `Next State` = `Idle` (it defaults to `Chase`, which a turret does not have).
 6. Add the scene to a spawn table as in step A.3 (leave `Data` empty to use the scene's own).
+
+To start in a different state, select `StateMachine` and change **Initial State**.
 
 States shipped in `scripts/enemies/states/`, all reusable:
 
@@ -445,7 +446,7 @@ override `find_path()` in a script that extends `Level`.
 ./run_tests.sh
 ```
 
-Runs [GUT](https://github.com/bitwes/Gut) headless: 222 tests in about 25 seconds.
+Runs [GUT](https://github.com/bitwes/Gut) headless: 229 tests in about 25 seconds.
 
 | File | Covers |
 |---|---|
@@ -497,6 +498,12 @@ Honest list; none of these are hidden behind passing tests.
 - **No export presets** are included, and no exported build has been tried. Folder scanning already
   handles the `.remap` suffix exported builds use, but that path has not been run.
 - **Items are stat modifiers only.** Behavioural items need code.
+- **Small known rough edges** (found in review, left alone): a health pickup is consumed even at
+  full health; a hit flash replaces a running attack-telegraph flash on stun-immune enemies; hit-stop
+  restores `Engine.time_scale` to exactly 1, so it would fight a future slow-motion effect;
+  `StateMachine.transition_to` must not be called from inside `enter()`/`exit()`; a load failure is
+  signalled (`SaveManager.load_failed`) but not yet shown on the main menu; the first play of each
+  placeholder music track synthesises it on the main thread (about 0.2 s).
 - The `.tscn` / `.tres` files were written by hand. They load and run cleanly; opening and saving
   them in the editor will reformat them (harmlessly) and add `uid`s.
 

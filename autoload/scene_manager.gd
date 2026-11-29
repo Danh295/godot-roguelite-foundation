@@ -39,8 +39,8 @@ func _ready() -> void:
 
 
 ## Replaces the current scene with the one at [param path].
-func change_scene(path: String) -> void:
-	await transition(func() -> void:
+func change_scene(path: String) -> bool:
+	return await transition(func() -> void:
 		var error := get_tree().change_scene_to_file(path)
 		if error != OK:
 			push_error("SceneManager: could not change scene to '%s' (error %d)" % [path, error])
@@ -48,10 +48,12 @@ func change_scene(path: String) -> void:
 
 
 ## Covers the screen, runs [param midpoint_action], then uncovers.
-## Ignored if a transition is already running, so double clicks are harmless.
-func transition(midpoint_action: Callable) -> void:
+## Returns false, without running the action, if a transition is already in
+## progress (so double clicks are harmless). Callers that change state around
+## a transition should check [member is_transitioning] first.
+func transition(midpoint_action: Callable) -> bool:
 	if is_transitioning:
-		return
+		return false
 	is_transitioning = true
 	# Swallow clicks so nothing underneath can be pressed mid-swap.
 	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -65,6 +67,7 @@ func transition(midpoint_action: Callable) -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	is_transitioning = false
 	transition_finished.emit()
+	return true
 
 
 func _animate_to(target: float) -> void:

@@ -62,6 +62,8 @@ func get_current_state_name() -> StringName:
 ## Switches state. Returns false (and logs) if the name is unknown, leaving the
 ## current state untouched. Re-entering the current state is allowed and runs
 ## exit() then enter() again, which is how e.g. a stun gets refreshed.
+## Not re-entrant: do not call this from inside a state's enter() or exit();
+## request the follow-up transition from update()/physics_update() instead.
 func transition_to(state_name: StringName, msg: Dictionary = {}) -> bool:
 	var next: State = _states.get(state_name)
 	if next == null:

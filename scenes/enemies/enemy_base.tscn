@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/enemies/states/enemy_stunned_state.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/enemies/states/enemy_dead_state.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_idle_state.gd" id="9"]
 
 [node name="Enemy" type="CharacterBody2D"]
 motion_mode = 1
@@ -38,8 +39,12 @@ rehit_interval = 0.6
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
 
-[node name="StateMachine" type="Node" parent="."]
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("6")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("9")
 
 [node name="Stunned" type="Node" parent="StateMachine"]
 script = ExtResource("7")

@@ -18,4 +18,4 @@ color = Color(0.95, 0.35, 0.45, 1)
 rarity = 0
 max_stacks = 5
 modifiers = Array[ExtResource("2")]([SubResource("mod_0")])
-heal_on_pickup = 2.0
+heal_on_pickup = 0.0

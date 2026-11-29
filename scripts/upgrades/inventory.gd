@@ -98,8 +98,9 @@ func load_dict(data: Dictionary, database: UpgradeDatabase) -> Array[StringName]
 		if upgrade == null:
 			unknown.append(id)
 			continue
-		# JSON numbers arrive as floats.
-		var count := int(data[key])
+		# JSON numbers arrive as floats; anything else is a damaged entry.
+		var raw: Variant = data[key]
+		var count := int(raw) if raw is float or raw is int else 0
 		if upgrade.max_stacks > 0:
 			count = mini(count, upgrade.max_stacks)
 		if count > 0:

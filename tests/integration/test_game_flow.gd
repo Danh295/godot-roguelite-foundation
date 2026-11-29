@@ -191,3 +191,33 @@ func test_continuing_a_saved_run_resumes_on_the_saved_floor() -> void:
 	assert_eq(RunState.floor_index, 1)
 	assert_true(resumed.level is ProceduralLevel)
 	assert_eq(resumed.player.health.max_health, 8.0, "upgrade from the save is applied")
+
+
+func test_world_is_frozen_during_a_real_fade_and_stray_deaths_are_ignored() -> void:
+	SceneManager.fade_duration = 0.15
+	await _reach_exit()
+	_game.choose_upgrade(null)
+	assert_eq(_game.phase, Game.Phase.LOADING)
+	assert_true(get_tree().paused, "nothing may move while the screen closes")
+	var deaths := RunState.deaths
+	_game.player.health.apply_damage(DamageInfo.new(9999.0))
+	assert_eq(RunState.deaths, deaths, "a death outside of play costs nothing")
+	_game.retry_floor()
+	_game.quit_to_menu()
+	await wait_until(func() -> bool: return _game.phase == Game.Phase.PLAYING, 3.0)
+	await wait_until(func() -> bool: return not SceneManager.is_transitioning, 3.0)
+	SceneManager.fade_duration = 0.0
+	assert_false(get_tree().paused)
+	assert_false(_game.player.is_dead(), "revived by the level load")
+	assert_eq(RunState.floor_index, 1, "advanced exactly once")
+
+
+func test_scene_manager_refuses_overlapping_transitions() -> void:
+	SceneManager.fade_duration = 0.1
+	var ran := [0]
+	SceneManager.transition(func() -> void: ran[0] += 1)
+	var accepted: bool = await SceneManager.transition(func() -> void: ran[0] += 10)
+	assert_false(accepted)
+	await wait_until(func() -> bool: return not SceneManager.is_transitioning, 3.0)
+	SceneManager.fade_duration = 0.0
+	assert_eq(ran[0], 1)
