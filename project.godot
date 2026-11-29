@@ -19,8 +19,10 @@ config/features=PackedStringArray("4.6", "GL Compatibility")
 
 EventBus="*res://autoload/event_bus.gd"
 Settings="*res://autoload/settings.gd"
+SaveManager="*res://autoload/save_manager.gd"
 GameFeel="*res://autoload/game_feel.gd"
 SceneManager="*res://autoload/scene_manager.gd"
+RunState="*res://autoload/run_state.gd"
 
 [debug]
 

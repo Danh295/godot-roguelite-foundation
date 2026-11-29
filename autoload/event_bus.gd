@@ -32,6 +32,9 @@ signal level_started(floor_number: int, level_name: String)
 signal level_cleared
 signal exit_entered
 
+## --- Progression ---
+signal upgrade_acquired(upgrade: UpgradeData)
+
 ## --- UI ---
 ## kind is one of &"click", &"hover", &"back", &"error".
 signal ui_feedback(kind: StringName)

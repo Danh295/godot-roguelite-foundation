@@ -64,6 +64,7 @@ func _ready() -> void:
 	health.health_changed.connect(_on_health_changed)
 	weapon.fired.connect(func(_direction: Vector2) -> void: EventBus.player_shot.emit())
 	EventBus.pickup_collected.connect(_on_pickup_collected)
+	EventBus.upgrade_acquired.connect(_on_upgrade_acquired)
 
 	if stats == null:
 		var base: Dictionary[StringName, float] = {}
@@ -193,3 +194,8 @@ func _on_health_changed(current: float, maximum: float) -> void:
 func _on_pickup_collected(kind: StringName, amount: int, _at: Vector2) -> void:
 	if kind == &"health":
 		health.heal(amount)
+
+
+func _on_upgrade_acquired(upgrade: UpgradeData) -> void:
+	if upgrade.heal_on_pickup > 0.0:
+		health.heal(upgrade.heal_on_pickup)
