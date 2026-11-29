@@ -216,7 +216,7 @@ func test_hud_never_blocks_mouse_input() -> void:
 	var hud := HUD.instantiate() as Control
 	add_child_autofree(hud)
 	var blocking: Array[String] = []
-	for node in [hud] + hud.find_children("*", "Control", true, false):
+	for node: Node in [hud] + hud.find_children("*", "Control", true, false):
 		# Labels ignore the mouse by default; everything else must be told to.
 		if (node as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
 			blocking.append(String(node.name))
@@ -330,6 +330,13 @@ func test_death_screen_fades_in_and_reports_buttons() -> void:
 
 func _start_game() -> Game:
 	var game := GAME_SCENE.instantiate() as Game
+	# A fixed run, so editing the shipped run config cannot break UI tests.
+	var config := RunConfig.new()
+	var intro: Array[LevelDefinition] = [load("res://resources/levels/hub.tres")]
+	var loop: Array[LevelDefinition] = [load("res://resources/levels/caverns.tres")]
+	config.intro_levels = intro
+	config.loop_levels = loop
+	game.run_config = config
 	add_child_autofree(game)
 	game.player.set_input(ScriptedPlayerInput.new())
 	return game

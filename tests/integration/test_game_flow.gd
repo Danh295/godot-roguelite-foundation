@@ -21,7 +21,7 @@ func before_all() -> void:
 func before_each() -> void:
 	SaveManager.delete_save()
 	RunState.start_new_run(777)
-	_game = GAME_SCENE.instantiate() as Game
+	_game = _make_game()
 	add_child_autofree(_game)
 	var input := ScriptedPlayerInput.new()
 	_game.player.set_input(input)
@@ -38,6 +38,19 @@ func after_all() -> void:
 	GameFeel.enabled = true
 	RunState.start_new_run(0)
 	RunState.is_active = false
+
+
+## The game on a fixed two-level run (handcrafted hub, then generated floors),
+## so these tests keep passing when the shipped run config is edited.
+func _make_game() -> Game:
+	var config := RunConfig.new()
+	var intro: Array[LevelDefinition] = [load("res://resources/levels/hub.tres")]
+	var loop: Array[LevelDefinition] = [load("res://resources/levels/caverns.tres")]
+	config.intro_levels = intro
+	config.loop_levels = loop
+	var game := GAME_SCENE.instantiate() as Game
+	game.run_config = config
+	return game
 
 
 func _kill_all_enemies() -> void:
@@ -173,7 +186,7 @@ func test_continuing_a_saved_run_resumes_on_the_saved_floor() -> void:
 	# Simulate a fresh launch: wipe memory, then load from disk.
 	RunState.start_new_run(1)
 	assert_true(SaveManager.load_game())
-	var resumed := GAME_SCENE.instantiate() as Game
+	var resumed := _make_game()
 	add_child_autofree(resumed)
 	assert_eq(RunState.floor_index, 1)
 	assert_true(resumed.level is ProceduralLevel)

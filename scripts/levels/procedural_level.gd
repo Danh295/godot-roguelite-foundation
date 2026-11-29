@@ -3,8 +3,6 @@ extends Level
 ## A [Level] whose geometry, navigation and population come from
 ## [LevelGenerator]. The layout is fully determined by Level.level_seed.
 
-const _FALLBACK_CONFIG_WARNING := "ProceduralLevel: definition has no gen_config; using defaults"
-
 var layout: LevelLayout
 
 var _astar: AStarGrid2D = AStarGrid2D.new()
@@ -13,7 +11,7 @@ var _astar: AStarGrid2D = AStarGrid2D.new()
 func _build() -> void:
 	var config := definition.gen_config if definition != null else null
 	if config == null:
-		push_warning(_FALLBACK_CONFIG_WARNING)
+		push_warning("ProceduralLevel: definition has no gen_config; using defaults")
 		config = LevelGenConfig.new()
 	layout = LevelGenerator.generate(config, level_seed)
 	_build_walls()

@@ -12,7 +12,6 @@ const PLAYER_BODY: int = 1 << 1
 const ENEMY_BODY: int = 1 << 2
 const PLAYER_HURTBOX: int = 1 << 3
 const ENEMY_HURTBOX: int = 1 << 4
-const PICKUP: int = 1 << 5
 
 enum Team { PLAYER, ENEMY }
 
