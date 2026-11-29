@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dash"
+volume_db = -10.0
+pitch_variance = 0.1
+wave = 4
+frequency_start = 600.0
+frequency_end = 200.0
+duration = 0.16
+noise_mix = 1.0

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"upgrade"
+volume_db = -6.0
+pitch_variance = 0.0
+wave = 3
+frequency_start = 660.0
+frequency_end = 1320.0
+duration = 0.35
+noise_mix = 0.0

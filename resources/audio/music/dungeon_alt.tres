@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MusicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/music_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dungeon_alt"
+volume_db = -13.0
+bpm = 132.0
+steps_per_beat = 2
+root_frequency = 146.83
+wave = 1
+notes = PackedInt32Array(0, -100, 0, 7, -100, 0, 6, -100, 0, -100, 0, 7, -100, 10, 8, 7, 3, -100, 3, 10, -100, 3, 8, -100, 2, -100, 2, 8, 7, 5, 3, 2)
+bass_notes = PackedInt32Array(0, 0, -100, 0, 0, -100, 0, -100, 0, 0, -100, 0, 0, -100, 0, -100, 3, 3, -100, 3, 3, -100, 3, -100, 2, 2, -100, 2, 2, -100, -1, -100)

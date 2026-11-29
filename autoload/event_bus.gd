@@ -35,6 +35,11 @@ signal exit_entered
 ## --- Progression ---
 signal upgrade_acquired(upgrade: UpgradeData)
 
+## --- Audio ---
+## Ask for a music track by MusicData id. Emitted by whoever knows what scene
+## is on screen (the game for levels, the main menu for itself).
+signal music_requested(id: StringName)
+
 ## --- UI ---
 ## kind is one of &"click", &"hover", &"back", &"error".
 signal ui_feedback(kind: StringName)

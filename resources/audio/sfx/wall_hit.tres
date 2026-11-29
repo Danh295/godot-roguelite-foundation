@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"wall_hit"
+volume_db = -18.0
+pitch_variance = 0.2
+wave = 4
+frequency_start = 900.0
+frequency_end = 400.0
+duration = 0.05
+noise_mix = 1.0

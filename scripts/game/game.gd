@@ -109,6 +109,7 @@ func _load_current_level() -> void:
 	_set_phase(Phase.PLAYING)
 	level_loaded.emit(level)
 	EventBus.level_started.emit(RunState.floor_index + 1, definition.display_name)
+	EventBus.music_requested.emit(definition.music)
 
 
 func _on_exit_reached() -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ui_hover"
+volume_db = -22.0
+pitch_variance = 0.04
+wave = 0
+frequency_start = 900.0
+frequency_end = 950.0
+duration = 0.03
+noise_mix = 0.0
