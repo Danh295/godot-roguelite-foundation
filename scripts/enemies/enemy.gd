@@ -47,6 +47,7 @@ func _ready() -> void:
 	_apply_data()
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
+	visual.appear()
 
 
 func _physics_process(delta: float) -> void:
@@ -134,6 +135,9 @@ func _next_waypoint(destination: Vector2, delta: float) -> Vector2:
 		var blocked := not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 		if blocked and path_provider.is_valid():
 			_path = path_provider.call(global_position, destination)
+			# The first point is the centre of the cell we already stand in;
+			# walking back to it on every repath would make movement stutter.
+			_path_index = 1 if _path.size() > 1 else 0
 	while _path_index < _path.size() \
 			and global_position.distance_to(_path[_path_index]) < WAYPOINT_REACHED_DISTANCE:
 		_path_index += 1

@@ -96,6 +96,17 @@ func punch(amount: float = 0.3, duration: float = 0.2) -> void:
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## Grows in from nothing (spawn). Shares the punch tween so a hit landing
+## mid-spawn takes over cleanly instead of fighting it.
+func appear(duration: float = 0.25) -> void:
+	if _punch_tween != null:
+		_punch_tween.kill()
+	scale = Vector2.ZERO
+	_punch_tween = create_tween()
+	_punch_tween.tween_property(self, "scale", Vector2.ONE, duration) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 ## Shrinks and fades out (death). Cancels a running punch so they do not fight
 ## over the scale. Returns the tween so callers can chain a callback.
 func collapse(duration: float = 0.22) -> Tween:

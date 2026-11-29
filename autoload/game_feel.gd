@@ -17,6 +17,8 @@ const FEEL: Dictionary[StringName, Array] = {
 	&"player_damaged": [0.12, 0.55],
 	&"player_died": [0.35, 0.9],
 	&"player_dashed": [0.0, 0.08],
+	&"player_shot": [0.0, 0.035],
+	&"level_cleared": [0.18, 0.25],
 }
 
 ## Time scale during a hit-stop. Not zero: a crawl reads better than a freeze
@@ -38,6 +40,8 @@ func _ready() -> void:
 	EventBus.player_damaged.connect(func(_info: DamageInfo) -> void: apply(&"player_damaged"))
 	EventBus.player_died.connect(apply.bind(&"player_died"))
 	EventBus.player_dashed.connect(apply.bind(&"player_dashed"))
+	EventBus.player_shot.connect(apply.bind(&"player_shot"))
+	EventBus.level_cleared.connect(apply.bind(&"level_cleared"))
 
 
 func _process(_delta: float) -> void:

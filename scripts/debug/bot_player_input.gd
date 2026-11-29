@@ -66,7 +66,7 @@ func _has_line_of_sight(body: Node2D, point: Vector2) -> bool:
 func _direction_to(body: Node2D, point: Vector2) -> Vector2:
 	if navigator.is_valid():
 		var path: PackedVector2Array = navigator.call(body.global_position, point)
-		for waypoint in path:
-			if body.global_position.distance_to(waypoint) > 20.0:
-				return body.global_position.direction_to(waypoint)
+		# path[0] is the cell we are standing in; steer for the one after it.
+		if path.size() > 1:
+			return body.global_position.direction_to(path[1])
 	return body.global_position.direction_to(point)

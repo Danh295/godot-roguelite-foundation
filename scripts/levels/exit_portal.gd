@@ -36,9 +36,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func set_locked(value: bool) -> void:
+	var was_locked := locked
 	locked = value
-	if is_node_ready():
-		_refresh()
+	if not is_node_ready():
+		return
+	_refresh()
+	if was_locked and not locked:
+		# Pop when it opens so the player's eye is drawn to the way out.
+		_swirl.pivot_offset = _swirl.size * 0.5
+		_swirl.scale = Vector2.ONE * 1.6
+		create_tween().tween_property(_swirl, "scale", Vector2.ONE, 0.45) \
+			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 ## Uses the portal if it is open and the player is standing in it. Public so

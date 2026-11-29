@@ -31,6 +31,8 @@ signal died
 @export var input_buffer_time: float = 0.12
 ## Seconds of invulnerability after taking a hit.
 @export var hurt_invulnerability: float = 0.7
+## Speed (px/s) kicked back per shot.
+@export var recoil: float = 26.0
 
 var stats: StatSheet
 var buffer: InputBuffer
@@ -62,7 +64,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	health.health_changed.connect(_on_health_changed)
-	weapon.fired.connect(func(_direction: Vector2) -> void: EventBus.player_shot.emit())
+	weapon.fired.connect(_on_weapon_fired)
 	EventBus.pickup_collected.connect(_on_pickup_collected)
 	EventBus.upgrade_acquired.connect(_on_upgrade_acquired)
 
@@ -173,6 +175,14 @@ func _apply_stats() -> void:
 	weapon.knockback = stats.get_stat(StatIds.KNOCKBACK, 140.0)
 	weapon.crit_chance = clampf(stats.get_stat(StatIds.CRIT_CHANCE, 0.0), 0.0, 1.0)
 	pickup_radius = stats.get_stat(StatIds.PICKUP_RADIUS, 80.0)
+
+
+func _on_weapon_fired(direction: Vector2) -> void:
+	# Recoil: a small squash plus a nudge against the shot. Cheap, and it is
+	# most of what makes the gun feel like it has weight.
+	visual.punch(0.14, 0.1)
+	velocity -= direction * recoil
+	EventBus.player_shot.emit()
 
 
 func _on_damaged(info: DamageInfo) -> void:

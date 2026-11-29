@@ -179,3 +179,50 @@ func test_path_provider_is_used_when_the_direct_line_is_blocked() -> void:
 	await wait_until(func() -> bool: return enemy.global_position.y > 60.0, 3.0)
 	assert_gt(calls[0], 0)
 	assert_gt(enemy.global_position.y, 60.0, "followed the detour instead of pushing into the wall")
+
+
+func _spawn_player(at: Vector2) -> Player:
+	var player := load("res://scenes/player/player.tscn").instantiate() as Player
+	var input := ScriptedPlayerInput.new()
+	player.input = input
+	player.add_child(input)
+	player.position = at
+	_root.add_child(player)
+	return player
+
+
+func test_chaser_hurts_the_real_player_and_knocks_them_back() -> void:
+	var player := _spawn_player(Vector2(200, 0))
+	_target.free()
+	var enemy := CHASER_SCENE.instantiate() as Enemy
+	enemy.target = player
+	_root.add_child(enemy)
+	watch_signals(EventBus)
+	await wait_until(func() -> bool: return player.health.current_health < player.health.max_health, 5.0)
+	assert_lt(player.health.current_health, player.health.max_health)
+	assert_signal_emitted(EventBus, "player_damaged")
+	assert_true(player.health.is_invulnerable(), "post-hit invulnerability started")
+
+
+func test_shooter_projectile_hurts_the_real_player() -> void:
+	var player := _spawn_player(Vector2(220, 0))
+	_target.free()
+	var enemy := SHOOTER_SCENE.instantiate() as Enemy
+	enemy.target = player
+	_root.add_child(enemy)
+	await wait_until(func() -> bool: return player.health.current_health < player.health.max_health, 6.0)
+	assert_lt(player.health.current_health, player.health.max_health)
+
+
+func test_dashing_player_takes_no_contact_damage() -> void:
+	var player := _spawn_player(Vector2.ZERO)
+	_target.free()
+	var enemy := CHASER_SCENE.instantiate() as Enemy
+	enemy.position = Vector2(8, 0)
+	_root.add_child(enemy)
+	player.health.invulnerable = true
+	await wait_seconds(0.4)
+	assert_eq(player.health.current_health, player.health.max_health)
+	player.health.invulnerable = false
+	await wait_until(func() -> bool: return player.health.current_health < player.health.max_health, 2.0)
+	assert_lt(player.health.current_health, player.health.max_health, "lingering contact hits once the dash ends")
