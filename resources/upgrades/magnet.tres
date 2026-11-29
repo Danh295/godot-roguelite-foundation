@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/stats/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="mod_0"]
+script = ExtResource("2")
+stat = &"pickup_radius"
+kind = 1
+value = 0.6
+
+[resource]
+script = ExtResource("1")
+id = &"magnet"
+display_name = "Coin Magnet"
+description = ""
+color = Color(0.9, 0.85, 0.3, 1)
+rarity = 0
+max_stacks = 3
+modifiers = Array[ExtResource("2")]([SubResource("mod_0")])
+heal_on_pickup = 0.0

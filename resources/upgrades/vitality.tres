@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/stats/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="mod_0"]
+script = ExtResource("2")
+stat = &"max_health"
+kind = 0
+value = 2.0
+
+[resource]
+script = ExtResource("1")
+id = &"vitality"
+display_name = "Vitality"
+description = "A second wind."
+color = Color(0.95, 0.35, 0.45, 1)
+rarity = 0
+max_stacks = 5
+modifiers = Array[ExtResource("2")]([SubResource("mod_0")])
+heal_on_pickup = 2.0

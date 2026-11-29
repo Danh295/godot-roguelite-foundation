@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/stats/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="mod_0"]
+script = ExtResource("2")
+stat = &"projectile_count"
+kind = 0
+value = 1.0
+
+[sub_resource type="Resource" id="mod_1"]
+script = ExtResource("2")
+stat = &"damage"
+kind = 1
+value = -0.15
+
+[resource]
+script = ExtResource("1")
+id = &"split_shot"
+display_name = "Split Shot"
+description = "More barrels, thinner bullets."
+color = Color(0.45, 0.75, 1, 1)
+rarity = 1
+max_stacks = 3
+modifiers = Array[ExtResource("2")]([SubResource("mod_0"), SubResource("mod_1")])
+heal_on_pickup = 0.0

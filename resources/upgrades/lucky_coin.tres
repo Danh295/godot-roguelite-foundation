@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/stats/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="mod_0"]
+script = ExtResource("2")
+stat = &"coin_gain"
+kind = 1
+value = 0.25
+
+[resource]
+script = ExtResource("1")
+id = &"lucky_coin"
+display_name = "Lucky Coin"
+description = ""
+color = Color(1, 0.9, 0.4, 1)
+rarity = 0
+max_stacks = 4
+modifiers = Array[ExtResource("2")]([SubResource("mod_0")])
+heal_on_pickup = 0.0
