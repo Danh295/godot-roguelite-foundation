@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BaseStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/stats/base_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+values = Dictionary[StringName, float]({
+&"max_health": 6.0,
+&"move_speed": 260.0,
+&"damage": 1.0,
+&"fire_rate": 4.0,
+&"projectile_speed": 620.0,
+&"projectile_count": 1.0,
+&"pierce": 0.0,
+&"knockback": 140.0,
+&"crit_chance": 0.0,
+&"dash_cooldown": 0.9,
+&"pickup_radius": 80.0,
+&"coin_gain": 1.0
+})
