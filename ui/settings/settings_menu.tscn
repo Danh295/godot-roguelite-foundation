@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/settings/settings_menu.gd" id="1"]
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
+
+[node name="Rows" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="AudioHeader" type="Label" parent="Center/Panel/Margin/Rows"]
+modulate = Color(0.45, 0.95, 1, 1)
+layout_mode = 2
+text = "Audio"
+
+[node name="VolumeRows" type="GridContainer" parent="Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+columns = 2
+
+[node name="DisplayHeader" type="Label" parent="Center/Panel/Margin/Rows"]
+modulate = Color(0.45, 0.95, 1, 1)
+layout_mode = 2
+text = "Display and feel"
+
+[node name="FullscreenToggle" type="CheckButton" parent="Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="ShakeRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="ShakeLabel" type="Label" parent="Center/Panel/Margin/Rows/ShakeRow"]
+layout_mode = 2
+text = "Screen shake"
+
+[node name="ShakeSlider" type="HSlider" parent="Center/Panel/Margin/Rows/ShakeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="ControlsHeader" type="Label" parent="Center/Panel/Margin/Rows"]
+modulate = Color(0.45, 0.95, 1, 1)
+layout_mode = 2
+text = "Controls"
+
+[node name="BindingRows" type="GridContainer" parent="Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="Hint" type="Label" parent="Center/Panel/Margin/Rows"]
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Click a binding, then press a key or mouse button. Esc cancels."
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ResetButton" type="Button" parent="Center/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reset to defaults"
+
+[node name="BackButton" type="Button" parent="Center/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Back"

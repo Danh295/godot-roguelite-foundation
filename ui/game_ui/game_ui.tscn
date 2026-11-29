@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/game_ui/game_ui.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/upgrade_screen/upgrade_screen.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/death_screen/death_screen.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu/pause_menu.tscn" id="5"]
+
+[node name="GameUI" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1")
+
+[node name="HUD" parent="." instance=ExtResource("2")]
+
+[node name="UpgradeScreen" parent="." instance=ExtResource("3")]
+visible = false
+
+[node name="DeathScreen" parent="." instance=ExtResource("4")]
+visible = false
+
+[node name="PauseMenu" parent="." instance=ExtResource("5")]
+visible = false

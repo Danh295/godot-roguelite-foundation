@@ -138,11 +138,12 @@ func _advance_floor() -> void:
 
 
 func _on_player_died() -> void:
-	_set_phase(Phase.DEAD)
 	# Applied and saved immediately so quitting from the death screen cannot
-	# dodge the penalty.
+	# dodge the penalty. Done before the phase change so listeners (the death
+	# screen) read the post-penalty numbers.
 	RunState.apply_death_penalty()
 	SaveManager.save_game()
+	_set_phase(Phase.DEAD)
 
 
 func _set_phase(new_phase: Phase) -> void:
