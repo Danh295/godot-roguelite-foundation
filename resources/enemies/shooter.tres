@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shooter"
+display_name = "Shooter"
+max_health = 2.0
+radius = 12.0
+shape = 3
+color = Color(0.72, 0.45, 0.95, 1)
+knockback_scale = 1.2
+stun_time = 0.22
+move_speed = 95.0
+acceleration = 700.0
+contact_damage = 1.0
+attack_damage = 1.0
+aggro_range = 440.0
+projectile_speed = 270.0
+coins_min = 1
+coins_max = 3
+heart_chance = 0.08
+threat_cost = 2

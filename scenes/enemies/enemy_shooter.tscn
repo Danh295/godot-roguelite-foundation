@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/shooter.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_idle_state.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_keep_distance_state.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_shoot_state.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/combat/weapon.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="7"]
+
+[node name="EnemyShooter" instance=ExtResource("1")]
+data = ExtResource("2")
+
+[node name="Weapon" type="Node2D" parent="." index="5"]
+script = ExtResource("6")
+projectile_scene = ExtResource("7")
+team = 1
+knockback = 180.0
+projectile_lifetime = 2.2
+
+[node name="StateMachine" parent="." index="6" node_paths=PackedStringArray("initial_state")]
+initial_state = NodePath("Idle")
+
+[node name="Stunned" parent="StateMachine" index="0"]
+next_state = &"KeepDistance"
+
+[node name="Idle" type="Node" parent="StateMachine" index="2"]
+script = ExtResource("3")
+wake_state = &"KeepDistance"
+
+[node name="KeepDistance" type="Node" parent="StateMachine" index="3"]
+script = ExtResource("4")
+attack_state = &"Shoot"
+
+[node name="Shoot" type="Node" parent="StateMachine" index="4"]
+script = ExtResource("5")
+next_state = &"KeepDistance"

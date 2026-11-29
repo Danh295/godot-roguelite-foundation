@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/chaser.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_idle_state.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_chase_state.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/enemies/states/enemy_lunge_attack_state.gd" id="5"]
+
+[node name="EnemyChaser" instance=ExtResource("1")]
+data = ExtResource("2")
+
+[node name="StateMachine" parent="." index="5" node_paths=PackedStringArray("initial_state")]
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine" index="2"]
+script = ExtResource("3")
+wake_state = &"Chase"
+
+[node name="Chase" type="Node" parent="StateMachine" index="3"]
+script = ExtResource("4")
+attack_state = &"Attack"
+attack_range = 95.0
+
+[node name="Attack" type="Node" parent="StateMachine" index="4"]
+script = ExtResource("5")
+next_state = &"Chase"
