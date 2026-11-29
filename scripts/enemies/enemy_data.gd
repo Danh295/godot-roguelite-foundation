@@ -35,7 +35,3 @@ extends Resource
 @export var coins_min: int = 1
 @export var coins_max: int = 2
 @export_range(0.0, 1.0) var heart_chance: float = 0.06
-
-@export_group("Spawning")
-## How much of a level's enemy budget one of these consumes.
-@export var threat_cost: int = 1

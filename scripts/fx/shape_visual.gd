@@ -79,7 +79,11 @@ func flash(duration: float = 0.12, flash_color: Color = Color.WHITE) -> void:
 	shader_material.set_shader_parameter(&"flash_color", flash_color)
 	shader_material.set_shader_parameter(&"flash", 1.0)
 	_flash_tween = create_tween()
-	_flash_tween.tween_property(shader_material, "shader_parameter/flash", 0.0, duration)
+	# tween_method: "shader_parameter/flash" is not a tweenable property path
+	# until the shader has been compiled (never, when headless).
+	_flash_tween.tween_method(
+		func(value: float) -> void: shader_material.set_shader_parameter(&"flash", value),
+		1.0, 0.0, duration)
 
 
 ## Pops the scale and lets it spring back.

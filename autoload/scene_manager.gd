@@ -30,6 +30,7 @@ func _ready() -> void:
 	_overlay = ColorRect.new()
 	_overlay.name = "Overlay"
 	_overlay.material = _material
+	_material.set_shader_parameter(&"progress", 0.0)
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_overlay)
@@ -73,9 +74,17 @@ func _animate_to(target: float) -> void:
 	var tween := create_tween()
 	# Hit-stop or pause must never stall a transition halfway.
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
-	tween.tween_property(_material, "shader_parameter/progress", target, fade_duration) \
+	# tween_method, not tween_property("shader_parameter/..."): the property
+	# path only exists once the renderer has compiled the shader, which never
+	# happens headless.
+	var from: float = _material.get_shader_parameter(&"progress")
+	tween.tween_method(_set_progress, from, target, fade_duration) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tween.finished
+
+
+func _set_progress(value: float) -> void:
+	_material.set_shader_parameter(&"progress", value)
 
 
 func _update_aspect() -> void:

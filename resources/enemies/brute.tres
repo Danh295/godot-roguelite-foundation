@@ -21,4 +21,3 @@ projectile_speed = 260.0
 coins_min = 3
 coins_max = 5
 heart_chance = 0.2
-threat_cost = 4
